@@ -47,10 +47,12 @@ The IDE releases and Tom Perry's two engine commits keep their original
 authors, dates and messages. LiveCode's own README is at
 `git show tom-perry-1.15:README.md`.
 
-Not here yet: **Tom Perry's Linux 1.15 source**. It is to be imported and
-merged like his macOS tree. Until then, the Linux packages here are the
-merged tree built for Linux with OXT-Beyond's Linux port of the build
-files. (The Linux source in the record repository, `linux/` from
+Not merged yet: **Tom Perry's Linux 1.15 source**. A copy of it, without
+its compiled files, is in the release
+[`linux-source-1.15`](https://github.com/SethMorrowSoftware/OpenXTalk-Lite-1.15/releases/tag/linux-source-1.15).
+It is to be imported and merged like his macOS tree. Until then, the Linux
+packages here are the merged tree built for Linux with OXT-Beyond's Linux
+port of the build files. (The Linux source in the record repository, `linux/` from
 `16_OXT-Lite-Source-sep102026-linux.tar.gz`, is a different tree: LiveCode
 7.1.4 with the LiveCode 7 IDE, versioned 7.4.1, not OpenXTalk Lite 1.15.)
 
@@ -160,8 +162,9 @@ control rendering.
   not have.
 - **Linux:** his release has his own 9.7.1-OXT Linux x86-64 standalone
   engine, built with GTK 3, WebKitGTK and GStreamer and without CEF. Its
-  source is the Linux 1.15 source still to be imported. Until then, the
-  Linux packages here build his Windows tree with LiveCode's Linux port
+  source is in the release
+  [`linux-source-1.15`](https://github.com/SethMorrowSoftware/OpenXTalk-Lite-1.15/releases/tag/linux-source-1.15)
+  and still to be imported. Until then, the Linux packages here build his Windows tree with LiveCode's Linux port
   (a CEF browser and an mplayer player).
 
 ### Not done yet
@@ -189,6 +192,10 @@ files are named `OpenXTalk-Lite-1.15-…`. Run **Actions > Tag a release** on
 `main` once its builds have passed; it makes the next tag and starts the
 release. Releases are never replaced: a new build of the same code gets
 the next number.
+
+The release `linux-source-1.15` is not a build: it holds the source of
+OpenXTalk Lite 1.15's own Linux engine, kept available for as long as that
+engine is offered.
 
 ## Building it yourself
 

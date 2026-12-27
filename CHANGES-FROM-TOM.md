@@ -36,7 +36,8 @@ Not in this repository: his Intel tree as such (`macos-intel/` there; the
 Apple Silicon tree holds his Intel work, and differs from it only by
 backups, a debug build script, the SQLite ORIGIN note and an unused
 12-line `platform-window-mac.mm`), and, not yet, his Linux 1.15 source,
-which is to be imported and merged like his macOS tree. (`linux/` there
+which is to be imported and merged like his macOS tree; until then a copy
+of it is in the release `linux-source-1.15`. (`linux/` there
 is a different tree, versioned 7.4.1: LiveCode 7.1.4 with the LiveCode 7
 IDE.)
 
