@@ -1,51 +1,53 @@
-# Reads the archive of OpenXTalk Lite's Linux source: checksum, content,
-# whether it is the source of the Linux runtime in OXT-Beyond's
-# runtimes-1.15, and whether anything in it should not be passed on.
-# It only reads; it stores and publishes nothing.
-name: Read the Linux source archive
+# Keeps a copy of the source of OpenXTalk Lite's own Linux engine
+# (9.7.1-OXT) in a release of this repository, so that the source stays
+# available for as long as the engine is offered. The release starts as a
+# draft, which nobody else can see, so that what is in it can be read first.
+name: Keep the Linux source
 
 on:
   push:
     branches: [claude/project-thread-2nny3v]
-    paths: ['.github/workflows/source-archive.yml', 'tools/ci/read_source_archive.py']
+    paths: ['.github/workflows/source-archive.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  read:
+  keep:
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    timeout-minutes: 120
     env:
       ITEM: 16-oxt-lite-source-jun-052026-linux-x-64-gtk-3.tar
       FILE: 16_OXT-Lite-Source-jun052026-linux-x64-gtk3.tar.gz
+      SHA256: d428be6ef9f17813bc02244e3c239c55283b4f45d0013cd61578f3d1d146cabd
+      OUT: OpenXTalk-Lite-1.15-linux-source.tar.gz
+      TAG: linux-source-1.15
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: tools/ci
-      - name: What archive.org says about it
-        run: |
-          df -h / /mnt || true
-          curl -fsSL --retry 5 "https://archive.org/metadata/$ITEM" -o "$RUNNER_TEMP/meta.json"
-          python3 -I - "$RUNNER_TEMP/meta.json" "$FILE" <<'PY'
-          import json, sys, os
-          d = json.load(open(sys.argv[1]))
-          for f in d['files']:
-              print(f.get('name'), f.get('size'), f.get('md5'), f.get('sha1'), f.get('source'))
-          print({k: v for k, v in d['metadata'].items() if k in ('title', 'licenseurl', 'rights', 'description', 'date')})
-          f = [f for f in d['files'] if f['name'] == sys.argv[2]][0]
-          open(os.environ['GITHUB_ENV'], 'a').write('SIZE=%s\nMD5=%s\nSHA1=%s\n' % (int(f['size']), f['md5'], f['sha1']))
-          PY
       - name: Download
         run: |
-          mkdir -p "$RUNNER_TEMP/a" && cd "$RUNNER_TEMP/a"
+          cd "$RUNNER_TEMP"
           for i in $(seq 1 40); do
             curl -fsSL -C - --speed-limit 20000 --speed-time 60 -o "$FILE" "https://archive.org/download/$ITEM/$FILE" && break
-            echo "stopped at $(stat -c %s "$FILE" 2>/dev/null) bytes"; sleep 10
+            sleep 10
           done
-          ls -l; test "$(stat -c %s "$FILE")" = "$SIZE"
-          echo "$MD5  $FILE" | md5sum -c
-          echo "$SHA1  $FILE" | sha1sum -c
-          sha256sum "$FILE"
-      - name: Read it
-        run: python3 -I tools/ci/read_source_archive.py "$RUNNER_TEMP/a/$FILE" tools/ci/lite-linux-runtime.sha256
+          echo "$SHA256  $FILE" | sha256sum -c
+      - name: Copy it without the compiled output
+        run: |
+          set -o pipefail
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          python3 -I "$GITHUB_WORKSPACE/tools/ci/keep_linux_source.py" "../$FILE" ../report.txt \
+            | pigz -9 | tee >(sha256sum | sed "s/-\$/$OUT/" > ../whole.txt) | split -b 1900M -d -a 1 - "$OUT.part"
+          cat ../report.txt
+          sleep 2; { sha256sum *; cat ../whole.txt; } | tee SHA256SUMS; ls -l
+          cat "$OUT".part? | pigz -dc | tar -tf - | wc -l
+      - name: Make the draft release
+        run: |
+          cd "$RUNNER_TEMP/out"
+          gh release create "$TAG" --draft --latest=false --target main \
+            --title "Source of OpenXTalk Lite 1.15's Linux engine" \
+            --notes "Being checked." *
